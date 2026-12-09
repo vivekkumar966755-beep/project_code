@@ -3,6 +3,7 @@ package com.example.demo.service;
 import com.example.demo.entity.Question;
 import com.example.demo.entity.Quiz;
 import com.example.demo.entity.Result;
+import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
 import com.example.demo.repository.QuestionRepository;
 import com.example.demo.repository.QuizRepository;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link QuizService}.
+ */
 @ExtendWith(MockitoExtension.class)
 class QuizServiceTest {
 
@@ -41,14 +46,16 @@ class QuizServiceTest {
     private QuizService quizService;
 
     private User sampleCreator;
+    private User otherCreator;
     private User sampleParticipant;
     private Quiz sampleQuiz;
 
     @BeforeEach
     void setUp() {
-        sampleCreator = User.builder().id(1L).name("Creator").email("creator@test.com").build();
-        sampleParticipant = User.builder().id(2L).name("Participant").email("user@test.com").build();
-        
+        sampleCreator = User.builder().id(1L).name("Creator").email("creator@test.com").role(Role.CREATOR).build();
+        otherCreator = User.builder().id(3L).name("Other").email("other@test.com").role(Role.CREATOR).build();
+        sampleParticipant = User.builder().id(2L).name("Participant").email("user@test.com").role(Role.PARTICIPANT).build();
+
         Question q1 = Question.builder().id(1L).questionText("Q1").correctoption("A").build();
         Question q2 = Question.builder().id(2L).questionText("Q2").correctoption("B").build();
 
@@ -85,6 +92,15 @@ class QuizServiceTest {
 
         assertEquals(Quiz.Status.APPROVED, sampleQuiz.getStatus());
         verify(quizRepository, times(1)).save(sampleQuiz);
+    }
+
+    @Test
+    @DisplayName("Should deny quiz modification by a non-owner creator")
+    void testUnauthorizedCreatorAccessThrows() {
+        when(quizRepository.findById(10L)).thenReturn(Optional.of(sampleQuiz));
+
+        assertThrows(AccessDeniedException.class,
+                () -> quizService.getAuthorizedQuizForCreator(10L, otherCreator));
     }
 
     @Test

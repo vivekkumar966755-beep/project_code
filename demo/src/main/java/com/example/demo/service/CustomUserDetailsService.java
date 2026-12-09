@@ -11,12 +11,23 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 
+/**
+ * Bridges Spring Security authentication with the application's {@link User} repository.
+ */
 @Service
 @RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
 
+    /**
+     * Loads a user record by email address and translates its {@code Role} into
+     * a Spring Security {@code ROLE_*} granted authority.
+     *
+     * @param email login email address
+     * @return populated {@link UserDetails} principal
+     * @throws UsernameNotFoundException if no user matches the given email
+     */
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email)

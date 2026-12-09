@@ -6,6 +6,10 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Map;
 
+/**
+ * Native Spring JDBC Data Access Object (DAO) for aggregated platform telemetry.
+ * Complements JPA repositories with direct SQL aggregate queries via {@link JdbcTemplate}.
+ */
 @Repository
 @RequiredArgsConstructor
 public class QuizStatisticsDao {
@@ -13,12 +17,14 @@ public class QuizStatisticsDao {
     private final JdbcTemplate jdbcTemplate;
 
     /**
-     * Demonstrates native Spring JDBC query execution (JDBC integration requirement).
-     * Calculates aggregate platform statistics directly through raw SQL queries.
+     * Executes a native SQL query to compute platform-wide counts and average score percentage.
+     *
+     * @return map containing {@code total_users}, {@code published_quizzes},
+     *         {@code total_attempts}, and {@code avg_score_pct}
      */
     public Map<String, Object> getAggregatedPlatformMetrics() {
         String sql = """
-            SELECT 
+            SELECT
                 (SELECT COUNT(*) FROM users) AS total_users,
                 (SELECT COUNT(*) FROM quizzes WHERE status = 'APPROVED') AS published_quizzes,
                 (SELECT COUNT(*) FROM results) AS total_attempts,

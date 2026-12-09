@@ -7,10 +7,19 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.concurrent.Executor;
 
+/**
+ * Configures Spring's asynchronous task execution infrastructure for background
+ * analytics processing without blocking HTTP request threads.
+ */
 @Configuration
 @EnableAsync
 public class AsyncConfig {
 
+    /**
+     * Defines a bounded worker thread pool named {@code quizTaskExecutor}.
+     *
+     * @return configured {@link Executor} bean for {@code @Async} service methods
+     */
     @Bean(name = "quizTaskExecutor")
     public Executor taskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

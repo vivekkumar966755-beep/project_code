@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * Administrator controller exposing Control Room metrics, user lifecycle management,
+ * and quiz catalog moderation endpoints under {@code /admin/**}.
+ */
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
@@ -19,6 +23,12 @@ public class AdminController {
     private final UserService userService;
     private final QuizService quizService;
 
+    /**
+     * Renders the Administrator Control Room with user, quiz, and attempt counts.
+     *
+     * @param model MVC view model
+     * @return Thymeleaf view name {@code admin/dashboard}
+     */
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         model.addAttribute("userCount", userService.countUsers());
@@ -28,30 +38,60 @@ public class AdminController {
         return "admin/dashboard";
     }
 
+    /**
+     * Lists all registered users for directory management.
+     *
+     * @param model MVC view model
+     * @return Thymeleaf view name {@code admin/users}
+     */
     @GetMapping("/users")
     public String listUsers(Model model) {
         model.addAttribute("users", userService.findAllUsers());
         return "admin/users";
     }
 
+    /**
+     * Deletes a user account by ID (blocking deletion of the last administrator).
+     *
+     * @param id user identifier
+     * @return redirect to {@code /admin/users}
+     */
     @PostMapping("/users/delete/{id}")
     public String deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
         return "redirect:/admin/users";
     }
 
+    /**
+     * Lists all submitted quizzes across all creators for approval or rejection.
+     *
+     * @param model MVC view model
+     * @return Thymeleaf view name {@code admin/quizzes}
+     */
     @GetMapping("/quizzes")
     public String listQuizzes(Model model) {
         model.addAttribute("quizzes", quizService.getAllQuizzes());
         return "admin/quizzes";
     }
 
+    /**
+     * Approves and publishes a quiz so participants can take it.
+     *
+     * @param id quiz identifier
+     * @return redirect to {@code /admin/quizzes}
+     */
     @PostMapping("/quizzes/approve/{id}")
     public String approveQuiz(@PathVariable Long id) {
         quizService.approveQuiz(id);
         return "redirect:/admin/quizzes";
     }
 
+    /**
+     * Rejects a submitted quiz.
+     *
+     * @param id quiz identifier
+     * @return redirect to {@code /admin/quizzes}
+     */
     @PostMapping("/quizzes/reject/{id}")
     public String rejectQuiz(@PathVariable Long id) {
         quizService.rejectQuiz(id);
